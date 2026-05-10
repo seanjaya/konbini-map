@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Konbini Map — Why South Korea Has More Convenience Stores Per Person Than Anywhere on Earth</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --ink:         #14211e;
+    --paper:       #f4ede0;
+    --cream:       #ebe2d2;
+    --amber:       #e8a04a;
+    --amber-soft:  #f0b878;
+    --forest:      #1a3a32;
+    --forest-mid:  #265046;
+    --muted:       #786f63;
+    --border:      #d6cab3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-weight: 300;
+    line-height: 1.85;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    background: var(--forest);
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 60px 80px 80px;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 100%, rgba(232,160,74,0.18) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 30% at 10% 10%, rgba(244,237,224,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-watermark {
+    position: absolute;
+    right: -180px;
+    top: 50%;
+    transform: translateY(-52%);
+    font-family: 'Noto Sans KR', 'Source Serif 4', sans-serif;
+    font-size: clamp(28rem, 50vw, 44rem);
+    font-weight: 900;
+    color: var(--amber);
+    opacity: 0.07;
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+    user-select: none;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 0;
+  }
+
+  .hero-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .hero-eyebrow .accent {
+    margin-left: 24px;
+    color: rgba(244,237,224,0.42);
+  }
+
+  .hero-issue {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(244,237,224,0.42);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 920px;
+    align-self: center;
+    padding-top: 80px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.4s;
+  }
+
+  .hero-rule {
+    width: 60px;
+    height: 3px;
+    background: var(--amber);
+    margin-bottom: 36px;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    color: var(--paper);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+  }
+
+  .hero-title .word {
+    display: block;
+    font-size: clamp(4rem, 11vw, 9rem);
+  }
+
+  .hero-title .word.italic {
+    font-style: italic;
+    color: var(--amber);
+    margin-left: 0.18em;
+  }
+
+  .hero-bilingual {
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .hero-bilingual .ko {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--amber);
+    letter-spacing: 0.05em;
+  }
+
+  .hero-bilingual .ja {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--amber);
+    letter-spacing: 0.05em;
+  }
+
+  .hero-bilingual .sep {
+    width: 1px;
+    height: 18px;
+    background: rgba(232,160,74,0.5);
+  }
+
+  .hero-sub {
+    margin-top: 36px;
+    font-size: 1.3rem;
+    line-height: 1.55;
+    color: rgba(244,237,224,0.74);
+    font-style: italic;
+    font-weight: 300;
+    max-width: 660px;
+  }
+
+  .hero-stats {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 0;
+    border-top: 1px solid rgba(244,237,224,0.20);
+    padding-top: 40px;
+    margin-top: 80px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.7s;
+  }
+
+  .hero-stat { padding-right: 40px; }
+  .hero-stat:not(:last-child) { border-right: 1px solid rgba(244,237,224,0.14); }
+  .hero-stat:not(:first-child) { padding-left: 40px; }
+
+  .hero-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    color: var(--amber);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-stat.primary .hero-stat-num { font-size: clamp(3rem, 6vw, 5rem); }
+  .hero-stat.secondary .hero-stat-num {
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    color: rgba(244,237,224,0.85);
+  }
+
+  .hero-stat-label {
+    margin-top: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(244,237,224,0.52);
+    line-height: 1.7;
+  }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 1;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.2s;
+  }
+
+  .scroll-cue span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(244,237,224,0.32);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 36px;
+    background: linear-gradient(to bottom, rgba(232,160,74,0.6), transparent);
+    animation: scrollPulse 2.2s ease-in-out infinite;
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 800px; margin: 0 auto; padding: 0 36px; }
+  .container-wide { max-width: 1280px; margin: 0 auto; padding: 0 36px; }
+
+  .section {
+    padding: 120px 0;
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.85s ease, transform 0.85s ease;
+  }
+
+  .section.visible { opacity: 1; transform: translateY(0); }
+
+  .intro-rule {
+    width: 44px;
+    height: 2px;
+    background: var(--amber);
+    margin-bottom: 18px;
+  }
+
+  .intro-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    margin-bottom: 28px;
+    color: var(--ink);
+  }
+
+  p {
+    font-size: 1.1rem;
+    margin-bottom: 24px;
+    color: var(--ink);
+  }
+
+  strong { color: var(--ink); font-weight: 600; }
+
+  /* ── FINDINGS ── */
+  .finding {
+    padding: 120px 0;
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.85s ease, transform 0.85s ease;
+  }
+
+  .finding.visible { opacity: 1; transform: translateY(0); }
+
+  .finding-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 60px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 36px;
+    align-items: start;
+  }
+
+  .finding-marker { position: sticky; top: 80px; align-self: start; }
+
+  .finding-num {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(8rem, 14vw, 14rem);
+    font-weight: 900;
+    color: var(--amber);
+    line-height: 0.78;
+    letter-spacing: -0.06em;
+    margin-bottom: 16px;
+  }
+
+  .finding-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .finding-rule {
+    width: 44px;
+    height: 2px;
+    background: var(--amber);
+    margin: 12px 0 0 0;
+  }
+
+  .finding-content { max-width: 720px; }
+
+  .finding-content h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-bottom: 28px;
+  }
+
+  /* ── PULL QUOTES & CALLOUTS ── */
+  .pull-quote {
+    border-left: 3px solid var(--amber);
+    padding: 8px 0 8px 28px;
+    margin: 36px 0;
+  }
+
+  .pull-quote p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    margin: 48px 0;
+  }
+
+  .stat-row.stat-row-2x2 { grid-template-columns: repeat(2, 1fr); }
+
+  .stat-card { background: var(--cream); padding: 32px 28px; }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--amber);
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .stat-num span { font-size: 1.6rem; font-weight: 400; }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .inline-highlight {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    padding: 20px 28px;
+    margin: 36px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.8;
+    letter-spacing: 0.03em;
+  }
+
+  .inline-highlight strong { color: var(--ink); font-weight: 500; }
+
+  /* ── CHARTS ── */
+  .chart-wrapper {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    padding: 36px;
+    margin: 56px 0;
+  }
+
+  .chart-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+
+  .chart-subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .chart-container { height: 380px; position: relative; }
+  .chart-container-tall { height: 460px; position: relative; }
+
+  /* ── VARIABLES (Finding 04) ── */
+  .variable-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    margin: 52px 0;
+  }
+
+  .variable-card { background: var(--cream); padding: 36px 32px; }
+
+  .variable-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 14px;
+  }
+
+  .variable-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+
+  .variable-card p {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  .variable-card .var-stat {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--amber);
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  /* ── CITY COMPARE (Finding 05) ── */
+  .city-compare {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    margin: 52px 0;
+  }
+
+  .city-card {
+    background: var(--cream);
+    padding: 32px 24px;
+    text-align: center;
+  }
+
+  .city-card.la { background: var(--forest); color: var(--paper); }
+
+  .city-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .city-card.la .city-name { color: rgba(244,237,224,0.6); }
+
+  .city-stat {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--amber);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .city-card.la .city-stat { color: var(--paper); }
+
+  .city-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .city-card.la .city-desc { color: rgba(244,237,224,0.5); }
+
+  /* ── DARK SECTION ── */
+  .dark-section {
+    background: var(--forest);
+    padding: 120px 0;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.85s ease, transform 0.85s ease;
+  }
+
+  .dark-section.visible { opacity: 1; transform: translateY(0); }
+
+  .dark-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 80% 10%, rgba(232,160,74,0.12) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .dark-section .container,
+  .dark-section .container-wide { position: relative; z-index: 1; }
+
+  .dark-section h2 { color: var(--paper); }
+  .dark-section .intro-eyebrow { color: var(--amber); }
+  .dark-section .intro-rule { background: var(--amber); }
+  .dark-section p { color: rgba(244,237,224,0.74); }
+
+  .dark-section .pull-quote { border-left-color: var(--amber); }
+  .dark-section .pull-quote p { color: var(--paper); }
+
+  .findings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 3px;
+    background: rgba(244,237,224,0.06);
+    margin: 52px 0;
+  }
+
+  .finding-card {
+    background: rgba(244,237,224,0.04);
+    border: 1px solid rgba(244,237,224,0.08);
+    padding: 36px 32px;
+  }
+
+  .finding-card-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 14px;
+  }
+
+  .finding-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--paper);
+  }
+
+  .finding-card p {
+    font-size: 0.9rem;
+    color: rgba(244,237,224,0.55);
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--forest);
+    color: rgba(244,237,224,0.4);
+    padding: 64px 0;
+    text-align: center;
+    border-top: 1px solid rgba(244,237,224,0.08);
+  }
+
+  footer .footer-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--amber);
+    font-style: italic;
+    margin-bottom: 12px;
+  }
+
+  footer .footer-bilingual {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.85rem;
+    color: rgba(232,160,74,0.6);
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+
+  footer p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    color: rgba(244,237,224,0.34);
+    margin: 0;
+    line-height: 2;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.35; transform: scaleY(1); }
+    50%       { opacity: 1;    transform: scaleY(1.18); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero { padding: 40px 28px 60px; }
+    .hero-stats { grid-template-columns: 1fr; gap: 32px; }
+    .hero-stat { padding: 0 !important; border-right: none !important; border-bottom: 1px solid rgba(244,237,224,0.14); padding-bottom: 24px !important; }
+    .hero-watermark { font-size: 32rem; right: -100px; }
+
+    .finding { padding: 80px 0; }
+    .finding-grid { grid-template-columns: 1fr; gap: 24px; padding: 0 24px; }
+    .finding-marker { position: static; }
+    .finding-num { font-size: 7rem; }
+
+    .container, .container-wide { padding: 0 24px; }
+    .section { padding: 80px 0; }
+    .dark-section { padding: 80px 0; }
+    .city-compare { grid-template-columns: 1fr; }
+    .stat-row.stat-row-2x2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-watermark">편의점</div>
+
+  <div class="hero-top">
+    <div class="hero-eyebrow">
+      Somewhere-else.org<span class="accent">An essay on urban infrastructure</span>
+    </div>
+    <div class="hero-issue">May 2026</div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-rule"></div>
+    <h1 class="hero-title">
+      <span class="word">The</span>
+      <span class="word italic">Konbini</span>
+      <span class="word">Map</span>
+    </h1>
+
+    <div class="hero-bilingual">
+      <span class="ko">편의점 지도</span>
+      <span class="sep"></span>
+      <span class="ja">コンビニマップ</span>
+    </div>
+
+    <p class="hero-sub">
+      South Korea has more convenience stores per person than any country on Earth — and what they actually do has very little to do with convenience.
+    </p>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat primary">
+      <div class="hero-stat-num">53,266</div>
+      <div class="hero-stat-label">
+        Convenience stores in South Korea<br>
+        — for 51.7 million people
+      </div>
+    </div>
+    <div class="hero-stat secondary">
+      <div class="hero-stat-num">17×</div>
+      <div class="hero-stat-label">Korea/U.S. density ratio</div>
+    </div>
+    <div class="hero-stat secondary">
+      <div class="hero-stat-num">22 min</div>
+      <div class="hero-stat-label">Median LA walk to nearest store</div>
+    </div>
+  </div>
+
+  <div class="scroll-cue">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── INTRO ── -->
+<section class="section">
+  <div class="container">
+    <div class="intro-rule"></div>
+    <p class="intro-eyebrow">The Question</p>
+    <h2>The Korean convenience store is one of the most successful pieces of urban infrastructure of the 21st century — and outside Asia, almost nobody calls it that.</h2>
+
+    <p>In Tokyo, the median resident is a 3-minute walk from a convenience store. In Seoul, it's 7 minutes. In Los Angeles, it's 22.</p>
+
+    <p>These numbers come from a straightforward measurement: take a uniform grid of points across each city's central area, find the nearest convenience store for each grid point, and report the median distance. The result describes the experience of an average resident — how far, on a typical day, they walk to reach the nearest one. In Tokyo, the answer is roughly two and a half blocks. In Los Angeles, it's the better part of an hour, round trip.</p>
+
+    <p>What the numbers measure is access. What they reveal is something larger. The format Americans call a "convenience store" — the place attached to a gas station, sells beef jerky and lottery tickets, you stop at twice a year on a road trip — bears almost no resemblance to what Koreans, Japanese, or Taiwanese mean when they say <em style="font-style:italic">konbini</em>. The category named is the same. The thing being categorized is not.</p>
+
+    <p>This article is about that gap, what produced it, and what it tells us about cities. The short version is that South Korea has built a privately-owned chain of 53,266 24-hour walk-in stores that handles a meaningful share of the daily-life errands a Western municipality distributes across banks, post offices, and government service counters. The longer version is more interesting.</p>
+
+    <div class="pull-quote">
+      <p>"The Korean convenience store isn't a convenience store. It's a piece of municipal infrastructure that happens to also sell snacks."</p>
+    </div>
+
+    <div class="stat-row stat-row-2x2">
+      <div class="stat-card">
+        <div class="stat-num">972</div>
+        <div class="stat-label">South Koreans<br>per convenience store</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">17,006</div>
+        <div class="stat-label">Americans per<br>convenience store</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">2,000<span>/yr</span></div>
+        <div class="stat-label">New Korean<br>konbinis opening</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">200<span>/yr</span></div>
+        <div class="stat-label">Korean bank branches<br>closing</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FINDING 01 ── -->
+<section class="finding">
+  <div class="finding-grid">
+    <div class="finding-marker">
+      <div class="finding-num">01</div>
+      <div class="finding-eyebrow">The Density</div>
+      <div class="finding-rule"></div>
+    </div>
+    <div class="finding-content">
+      <h2>South Korea has one convenience store for every 972 people. The U.S. has one for every 17,000.</h2>
+
+      <p>South Korea's Ministry of Trade, Industry and Energy reports 53,266 active convenience stores at the end of 2025. The country's population is approximately 51.7 million. The arithmetic is straightforward: <strong>one convenience store for roughly every 972 residents</strong>. That's about the population of a single mid-sized apartment complex, or a wedding guest list five times over. It's a small number to share a store with.</p>
+
+      <p>The next country on the ranking — Taiwan — has roughly 13,500 convenience stores serving 23.4 million people, a density of 57.7 per 100,000. Japan, the country most Westerners associate with the konbini format, places third at 45.2. Below that, the rankings drop fast: Thailand at 29.3, Mexico at 18.3, and the United States — under a strict comparable definition — at 5.9 per 100,000.</p>
+
+      <p>Korea doesn't just lead. It leads by a wide margin that survives every reasonable measurement-uncertainty assumption. The 95% confidence interval around Korea's density (96.8 to 109.0 per 100,000) does not overlap with Taiwan's (52.1 to 63.4). Even at the most pessimistic plausible Korean count and the most generous plausible Taiwanese count, Korea is still substantially ahead.</p>
+
+      <div class="chart-wrapper">
+        <div class="chart-title">Convenience-Store Density Across Six Countries</div>
+        <div class="chart-subtitle">Stores per 100,000 residents · 95% confidence intervals shown</div>
+        <div class="chart-container-tall">
+          <canvas id="densityChart"></canvas>
+        </div>
+      </div>
+
+      <p>One quick note about the U.S. number, because it's the figure that requires the most explanation. The National Association of Convenience Stores reports 152,255 American convenience stores in 2025. That's a real number — but it counts every gas-station mini-mart in the country. The format we mean by <em style="font-style:italic">konbini</em> — walk-in, standalone, extended-hours, prepared food, multi-service capability — is different in kind from the gas-station-attached mini-mart. To compare apples to apples, this analysis uses a stricter U.S. count of about 20,000 stores: 7-Eleven, Wawa, Sheetz, and a handful of regional urban chains that meet the konbini definition.</p>
+
+      <p>Under either definition, the U.S. trails East Asia. The only question is by how much.</p>
+
+      <div class="inline-highlight">
+        <strong>By the numbers:</strong> Under the strict definition, the U.S. has 5.9 convenience stores per 100,000 residents — roughly one per 17,000 people. Korea has 102.9 per 100,000 — one per 972. The ratio between the two is approximately 17×.
+      </div>
+
+      <div class="pull-quote">
+        <p>"At Korean per-capita density, the United States would have 350,000 convenience stores. It has 20,000."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FINDING 02 ── -->
+<section class="finding">
+  <div class="finding-grid">
+    <div class="finding-marker">
+      <div class="finding-num">02</div>
+      <div class="finding-eyebrow">The Structure</div>
+      <div class="finding-rule"></div>
+    </div>
+    <div class="finding-content">
+      <h2>Korea's two largest convenience-store chains each individually exceed Japan's biggest.</h2>
+
+      <p>A natural question, having seen the country-level ranking: is this a Wal-Mart story, where one giant operator pulls the country average up? Or is the high density distributed across multiple chains operating in parallel?</p>
+
+      <p>The answer matters. In the first scenario, Korea's lead would be a story about a single uniquely successful company. In the second, it would be a story about a country supporting an entire ecosystem of chains at unusual scale. The second is more interesting because it suggests the explanation isn't operational excellence at a particular firm — it's something about the country itself.</p>
+
+      <p>The data favors the second interpretation, decisively. Korea's largest chain, CU, operates at 34.4 stores per 100,000 residents. Its second-largest, GS25, operates at 33.6. Its third, Korean 7-Eleven, operates at 27.1. Each of these — every single one — exceeds Japan's largest single chain (7-Eleven Japan, at 17.3 per 100,000) by a wide margin.</p>
+
+      <div class="chart-wrapper">
+        <div class="chart-title">Per-Chain Density by Country</div>
+        <div class="chart-subtitle">Stores per 100,000 residents · top 14 chain–country combinations</div>
+        <div class="chart-container-tall">
+          <canvas id="chainChart"></canvas>
+        </div>
+      </div>
+
+      <p>Korea's two biggest chains each do, on their own, what Japan's biggest chain does plus another full Japanese chain on top. CU alone is approximately as dense as 7-Eleven Japan plus FamilyMart Japan combined. And there are <em style="font-style:italic">three more</em> Korean chains stacked behind it.</p>
+
+      <p>This is the structural finding that elevates the country-level density number from "Korea has more" to "Korea has built something different." A country with one dominant chain at high density is a country with one good operator. A country with four chains all operating at parallel high density is a country whose conditions support that kind of business at scale. The chains aren't successful because they're well-run (though they probably are). They're successful because the country needs what they sell — and needs it badly enough that four of them can each serve a meaningful share of the market without crowding each other out.</p>
+
+      <div class="pull-quote">
+        <p>"What distinguishes Korea isn't a uniquely successful chain. It's a country that supports four of them simultaneously."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FINDING 03 ── -->
+<section class="finding">
+  <div class="finding-grid">
+    <div class="finding-marker">
+      <div class="finding-num">03</div>
+      <div class="finding-eyebrow">The Variation</div>
+      <div class="finding-rule"></div>
+    </div>
+    <div class="finding-content">
+      <h2>7-Eleven exists in many countries. In Taiwan, it's nearly eight times more common than in the United States.</h2>
+
+      <p>7-Eleven is the most globally distributed konbini chain on Earth. It operates in Korea (27.1 stores per 100,000 residents), Taiwan (29.1), Japan (17.3), Thailand (20.7), and the United States (3.8). Same brand, same logo, same parent corporate structure, broadly similar operating procedures, similar private-label products on the shelves.</p>
+
+      <p>Look at the numbers again. Taiwan deploys 7-Eleven at <strong>nearly eight times</strong> the per-capita density of the United States. The brand is the same. The chain is the same. The variation isn't in 7-Eleven. It's in the country.</p>
+
+      <div class="chart-wrapper">
+        <div class="chart-title">7-Eleven Density Across Five Countries</div>
+        <div class="chart-subtitle">Stores per 100,000 residents · same chain, same brand, different countries</div>
+        <div class="chart-container">
+          <canvas id="sevenChart"></canvas>
+        </div>
+      </div>
+
+      <p>This is one of the cleanest natural experiments available in cross-country retail comparison. Most chain comparisons confound brand factors with country factors — a Korean chain might just be a better operator than an American chain, and you'd never know whether the Korean lead was about Korea or about the chain. Holding the brand constant strips that ambiguity out. Whatever explains the 7.7× density gap between Taiwan and the United States, it isn't "Taiwan happens to have a better convenience-store chain."</p>
+
+      <p>The same logic applies, less cleanly but in the same direction, to the other Korean and Japanese chains. The format works in some countries and barely works in others, and the difference doesn't reduce to who runs the stores. Whatever drives the difference operates at the level of the country, not the company.</p>
+
+      <p>Which raises the obvious question: <strong>what about Korea, specifically</strong>, makes the format work so well there?</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FINDING 04 ── -->
+<section class="finding">
+  <div class="finding-grid">
+    <div class="finding-marker">
+      <div class="finding-num">04</div>
+      <div class="finding-eyebrow">The Conditions</div>
+      <div class="finding-rule"></div>
+    </div>
+    <div class="finding-content">
+      <h2>Four conditions, all present at once.</h2>
+
+      <p>The honest answer is that no single variable explains it. The konbini format depends on the joint presence of four country-level conditions. Korea has all four. Japan and Taiwan have several but not all. The United States has, at most, one or two. None of these variables is novel on its own — each is well-documented in urban-retail and labor literature. The contribution here is observing that they appear together in the country with the highest konbini density on Earth, and apart in countries where the format never took off.</p>
+
+      <div class="variable-grid">
+        <div class="variable-card">
+          <div class="variable-num">Variable 01</div>
+          <div class="var-stat">Korea: 35 m² / Tokyo: 19 m² / U.S.: 66 m²</div>
+          <h4>Constrained personal living space</h4>
+          <p>South Korea provides about 35 square meters of living space per person; central Tokyo about 19; the United States about 66. Smaller homes push storage, food preparation, and "third-place" needs out of the home and into the neighborhood. When your apartment doesn't have room for a freezer of frozen meals, you go to the konbini three times a week instead.</p>
+        </div>
+        <div class="variable-card">
+          <div class="variable-num">Variable 02</div>
+          <div class="var-stat">Korea: 1,872 hrs / Japan: 1,607 / Germany: 1,340</div>
+          <h4>Long working hours that displace home-based daily activity</h4>
+          <p>Korean workers averaged 1,872 hours per year in OECD's 2023 data. Americans: 1,810. Japanese: 1,607. The Korea-Japan gap of 265 hours represents roughly six and a half additional weeks of annual work. Workers spending 12+ hours a day outside the home need their daily-life infrastructure on the route between work and home.</p>
+        </div>
+        <div class="variable-card">
+          <div class="variable-num">Variable 03</div>
+          <div class="var-stat">Seoul: 17,000/km² / LA: 3,200/km²</div>
+          <h4>Dense, walkable urban form</h4>
+          <p>Seoul operates at approximately 17,000 people per square kilometer; Tokyo's 23 wards at about 15,150; New York City at 8,500; Los Angeles at 3,200. Walking-density urbanism produces the foot traffic that makes small frequent retail nodes economically viable. The format depends on volumes only walking-scale cities produce.</p>
+        </div>
+        <div class="variable-card">
+          <div class="variable-num">Variable 04</div>
+          <div class="var-stat">Banking, billing, parcels, transit, embedded branches</div>
+          <h4>Bureaucratic-services absorption by the chains</h4>
+          <p>Korean konbinis don't just sell snacks. They handle banking transactions, utility-bill and tax payment, parcel pickup and shipping, T-Money transit-card recharge, document printing, and (since 2019) embedded branches of major Korean banks. Where banks have closed, konbinis have absorbed the function. American convenience stores typically offer none of this beyond an ATM.</p>
+        </div>
+      </div>
+
+      <p>Each of these variables is necessary, in the sense that removing any one substantially weakens the format's economic basis. A country with small homes but no walking-scale density — say, a U.S. metro where everyone lives in apartments but drives to a car-oriented strip mall to shop — wouldn't support konbini-style retail because the stores wouldn't get the foot traffic. A country with dense walking-scale urbanism but generous home sizes — many European cities approximate this — wouldn't support the format because residents would have less daily reason to leave the apartment. A country with everything <em style="font-style:italic">except</em> the bureaucratic-absorption piece would have walk-in retail that sold snacks and not much else, which describes most of urban Japan.</p>
+
+      <p>What distinguishes Korea is the fourth variable: the chains have explicitly built themselves to function as substitute infrastructure for services that, in other countries, would be provided by banks, post offices, or government counters. This is not a metaphor. Korean banks have closed approximately 200 physical branches per year since 2019. Korean convenience stores have opened approximately 2,000. The chains have negotiated formal partnerships with banks to host embedded branches inside konbinis. The infrastructure is migrating from one format to another, in real time, with documented quarterly reporting from both sides of the partnership.</p>
+
+      <div class="pull-quote">
+        <p>"The four-variable framework doesn't propose anything new. It observes that all four happen to live in the same country."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FINDING 05 ── -->
+<section class="finding">
+  <div class="finding-grid">
+    <div class="finding-marker">
+      <div class="finding-num">05</div>
+      <div class="finding-eyebrow">The Reframe</div>
+      <div class="finding-rule"></div>
+    </div>
+    <div class="finding-content">
+      <h2>Banks are closing 200 branches a year. Convenience stores are opening 2,000.</h2>
+
+      <p>The structural finding, the chain-level finding, the same-brand-different-country finding, and the four-variable framework all point in the same direction. The Korean convenience store is not, functionally, a convenience store. It is a piece of municipal infrastructure that happens to also sell snacks.</p>
+
+      <p>This is the reframe the article has been building toward. Once you accept that the format has absorbed banking, postal, and bill-payment functions — and is in active negotiation with banks to absorb more — the country-level density numbers stop being a retail story. Korea doesn't have 17 times more convenience stores per person than the United States because Koreans buy 17 times more snacks. Koreans have 17 times more <em style="font-style:italic">civic infrastructure outlets</em>, of which only one of the functions is selling snacks.</p>
+
+      <p>The walking-shed numbers we opened with — Tokyo's 3-minute median, Seoul's 7-minute, LA's 22-minute — are not a story about how easy it is to buy a candy bar. They're a story about how densely a country's daily-life infrastructure is distributed across its urban form. Tokyo and Seoul have built that infrastructure into a private chain; Los Angeles distributes equivalent functions across banks (which are closing), post offices (which have limited hours), city services (which require physical visits), and grocery-store check-cashing counters (which are scarce). The functions exist. They're just not gathered in one walk-in 24-hour location.</p>
+
+      <div class="city-compare">
+        <div class="city-card">
+          <div class="city-name">Tokyo</div>
+          <div class="city-stat">3 min</div>
+          <div class="city-desc">Median walk to nearest store</div>
+        </div>
+        <div class="city-card">
+          <div class="city-name">Seoul</div>
+          <div class="city-stat">7 min</div>
+          <div class="city-desc">Median walk to nearest store</div>
+        </div>
+        <div class="city-card la">
+          <div class="city-name">Los Angeles</div>
+          <div class="city-stat">22 min</div>
+          <div class="city-desc">Median walk to nearest store</div>
+        </div>
+      </div>
+
+      <p>The 22-minute walk in Los Angeles isn't about Americans not wanting convenience stores. The U.S. has more convenience stores in absolute terms than any country in the analysis — by NACS's broader definition, more than Japan and South Korea combined. The 22-minute walk is about a country where banking, postal service, bill payment, and food retail have never been concentrated into a single round-the-clock walk-in format, because the country has historically distributed those functions across separate institutional categories.</p>
+
+      <p>What's happening in Korea is the opposite. The categories are merging. The bank branch is becoming the konbini. The post office function is becoming the konbini. The bill-payment counter is becoming the konbini. Whatever the format ends up being called in fifty years, it won't be "convenience store." That phrase will look quaint, the way "horseless carriage" looks quaint now.</p>
+
+      <div class="inline-highlight">
+        <strong>The reframe:</strong> A 24-hour walk-in establishment that handles bill payment, banking, parcel logistics, transit-card recharge, and food service — and is opening at ten times the rate at which physical bank branches are closing in the same country — is not, in any meaningful sense, a convenience store. It is private infrastructure standing in for public infrastructure that the country never built or has stopped maintaining.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SUMMARY (DARK) ── -->
+<section class="dark-section">
+  <div class="container-wide">
+    <div class="container" style="padding:0; margin-bottom: 52px;">
+      <div class="intro-rule"></div>
+      <p class="intro-eyebrow">Summary</p>
+      <h2>Five things the data tells us about the konbini.</h2>
+    </div>
+    <div class="findings-grid">
+      <div class="finding-card">
+        <div class="finding-card-num">01 &nbsp;—&nbsp; The Density</div>
+        <h4>Korea leads by a lot</h4>
+        <p>South Korea has 102.9 convenience stores per 100,000 residents — roughly 17 times the U.S. density under a strict comparable definition. The lead is statistically robust to any reasonable measurement-uncertainty assumption.</p>
+      </div>
+      <div class="finding-card">
+        <div class="finding-card-num">02 &nbsp;—&nbsp; The Structure</div>
+        <h4>Multiple chains, parallel scale</h4>
+        <p>Korea's two biggest chains (CU and GS25) each individually exceed Japan's largest single chain by ~2×. The lead isn't carried by one dominant operator. It's carried by an ecosystem of four chains all operating at unusual density.</p>
+      </div>
+      <div class="finding-card">
+        <div class="finding-card-num">03 &nbsp;—&nbsp; The Variation</div>
+        <h4>The chain isn't the variable</h4>
+        <p>7-Eleven operates at 7.7× higher density in Taiwan than in the United States. Same brand, same business model. Whatever explains the format's success is country-level, not company-level.</p>
+      </div>
+      <div class="finding-card">
+        <div class="finding-card-num">04 &nbsp;—&nbsp; The Conditions</div>
+        <h4>Four variables, one country</h4>
+        <p>Small homes, long working hours, dense walking-scale urbanism, and bureaucratic-services absorption by the chains. None novel on its own. The combination is what explains Korea's specific lead.</p>
+      </div>
+      <div class="finding-card">
+        <div class="finding-card-num">05 &nbsp;—&nbsp; The Reframe</div>
+        <h4>It's not retail</h4>
+        <p>Korean banks are closing 200 branches per year. Korean convenience stores are opening 2,000. The chains have absorbed banking, postal, and bill-payment functions. The format is closer to municipal infrastructure than to retail.</p>
+      </div>
+    </div>
+
+    <div class="container" style="padding:0; margin-top: 64px;">
+      <div class="pull-quote">
+        <p>"Whatever the format ends up being called in fifty years, it won't be 'convenience store.' That phrase will look quaint, the way 'horseless carriage' looks quaint now."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONCLUSION ── -->
+<section class="section">
+  <div class="container">
+    <div class="intro-rule"></div>
+    <p class="intro-eyebrow">Conclusion</p>
+    <h2>What we call a "convenience store" in English is doing something different in Seoul.</h2>
+
+    <p>A 3-minute walk to the nearest convenience store doesn't sound like much. But when that store is also where you pay your electricity bill, recharge your transit card, mail a package, withdraw cash, and pick up a meal, the 3-minute walk describes something closer to civic infrastructure than retail. It describes a country whose private sector has built, profitably and quietly, a denser network of daily-life service points than most rich countries' public sectors have ever assembled.</p>
+
+    <p>That's what the data actually shows. Not that Korea has a lot of convenience stores. That Korea has built something we don't quite have an English word for — a privately-owned, profit-making chain that has absorbed the daily functions a Western municipality would distribute across banks, post offices, and government service counters.</p>
+
+    <p>The closest English word might be "infrastructure." The Korean word is just <em style="font-style:italic">konbini</em>.</p>
+
+    <div class="pull-quote">
+      <p>"The 17× density gap between South Korea and the United States isn't a story about retail. It's a story about which country built which infrastructure into which kind of building."</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="container">
+    <p class="footer-name">Sean Jayasekera</p>
+    <p class="footer-bilingual">편의점 지도 · コンビニマップ</p>
+    <p>The Konbini Map &nbsp;·&nbsp; somewhere-else.org</p>
+    <p style="margin-top: 8px;">Built with Python &nbsp;·&nbsp; pandas &nbsp;·&nbsp; scipy &nbsp;·&nbsp; matplotlib &nbsp;·&nbsp; Chart.js &nbsp;·&nbsp; OpenStreetMap Overpass API</p>
+    <p style="margin-top: 6px;">Sources: Korean MOTIE &nbsp;·&nbsp; Japan METI &nbsp;·&nbsp; FEMSA &nbsp;·&nbsp; CP All &nbsp;·&nbsp; NACS &nbsp;·&nbsp; OECD &nbsp;·&nbsp; World Bank &nbsp;·&nbsp; OpenStreetMap</p>
+  </div>
+</footer>
+
+<script>
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.section, .dark-section, .finding').forEach(s => observer.observe(s));
+
+// ── CHART DEFAULTS ──
+Chart.defaults.font.family = "'Source Serif 4', Georgia, serif";
+Chart.defaults.color = '#786f63';
+
+const AMBER = '#e8a04a';
+const FOREST = '#1a3a32';
+const FOREST_SOFT = 'rgba(26, 58, 50, 0.85)';
+const AMBER_SOFT = 'rgba(232, 160, 74, 0.85)';
+
+// ── DENSITY CHART ──
+const densityCountries = ['South Korea', 'Taiwan', 'Japan', 'Thailand', 'Mexico', 'United States'];
+const densityValues = [102.9, 57.7, 45.2, 29.3, 18.3, 5.9];
+const densityCILow  = [96.8, 52.1, 40.8, 23.5, 16.5, 3.6];
+const densityCIHigh = [109.0, 63.4, 49.5, 35.1, 20.1, 8.2];
+
+new Chart(document.getElementById('densityChart'), {
+  type: 'bar',
+  data: {
+    labels: densityCountries,
+    datasets: [{
+      label: 'Stores per 100,000 residents',
+      data: densityValues,
+      backgroundColor: densityCountries.map(c => c === 'South Korea' ? AMBER_SOFT : FOREST_SOFT),
+      borderWidth: 0,
+      borderRadius: 3,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const i = ctx.dataIndex;
+            return ` ${ctx.raw.toFixed(1)} per 100k (95% CI: ${densityCILow[i].toFixed(1)}–${densityCIHigh[i].toFixed(1)})`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        min: 0, max: 125,
+        grid: { color: 'rgba(20,33,30,0.06)' },
+        ticks: { font: { family: "'DM Mono', monospace", size: 11 } },
+        title: { display: true, text: 'Stores per 100,000 residents (95% CI)', font: { family: "'DM Mono', monospace", size: 11 }, color: '#786f63' }
+      },
+      y: {
+        grid: { display: false },
+        ticks: { font: { family: "'Source Serif 4', Georgia, serif", size: 13 } }
+      }
+    }
+  },
+  plugins: [{
+    id: 'errorBars',
+    afterDatasetsDraw(chart) {
+      const { ctx, scales: { x, y } } = chart;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(20, 33, 30, 0.7)';
+      ctx.lineWidth = 1.4;
+      densityValues.forEach((val, i) => {
+        const yPx = y.getPixelForValue(i);
+        const xLow = x.getPixelForValue(densityCILow[i]);
+        const xHigh = x.getPixelForValue(densityCIHigh[i]);
+        ctx.beginPath();
+        ctx.moveTo(xLow, yPx);
+        ctx.lineTo(xHigh, yPx);
+        ctx.moveTo(xLow, yPx - 5);
+        ctx.lineTo(xLow, yPx + 5);
+        ctx.moveTo(xHigh, yPx - 5);
+        ctx.lineTo(xHigh, yPx + 5);
+        ctx.stroke();
+      });
+      ctx.fillStyle = '#14211e';
+      ctx.font = "500 12px 'DM Mono', monospace";
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      densityValues.forEach((val, i) => {
+        const yPx = y.getPixelForValue(i);
+        const xPx = x.getPixelForValue(densityCIHigh[i]) + 8;
+        ctx.fillText(val.toFixed(1), xPx, yPx);
+      });
+      ctx.restore();
+    }
+  }]
+});
+
+// ── CHAIN CHART ──
+const chainData = [
+  { chain: 'CU (South Korea)', val: 34.4, country: 'Korea' },
+  { chain: 'GS25 (South Korea)', val: 33.6, country: 'Korea' },
+  { chain: '7-Eleven (Taiwan)', val: 29.1, country: 'Taiwan' },
+  { chain: '7-Eleven (South Korea)', val: 27.1, country: 'Korea' },
+  { chain: '7-Eleven (Thailand)', val: 20.7, country: 'Thailand' },
+  { chain: 'FamilyMart (Taiwan)', val: 18.4, country: 'Taiwan' },
+  { chain: '7-Eleven (Japan)', val: 17.3, country: 'Japan' },
+  { chain: 'OXXO (Mexico)', val: 16.8, country: 'Mexico' },
+  { chain: 'FamilyMart (Japan)', val: 13.1, country: 'Japan' },
+  { chain: 'Emart24 (South Korea)', val: 12.9, country: 'Korea' },
+  { chain: 'Lawson (Japan)', val: 11.8, country: 'Japan' },
+  { chain: 'Hi-Life (Taiwan)', val: 6.4, country: 'Taiwan' },
+  { chain: '7-Eleven (United States)', val: 3.8, country: 'US' },
+  { chain: 'OK Mart (Taiwan)', val: 3.4, country: 'Taiwan' },
+];
+
+const chainColorMap = {
+  'Korea': AMBER_SOFT,
+  'Taiwan': 'rgba(38, 80, 70, 0.85)',
+  'Japan': FOREST_SOFT,
+  'Thailand': 'rgba(138, 111, 74, 0.75)',
+  'Mexico': 'rgba(122, 91, 138, 0.75)',
+  'US': 'rgba(120, 120, 120, 0.7)'
+};
+
+new Chart(document.getElementById('chainChart'), {
+  type: 'bar',
+  data: {
+    labels: chainData.map(d => d.chain),
+    datasets: [{
+      data: chainData.map(d => d.val),
+      backgroundColor: chainData.map(d => chainColorMap[d.country]),
+      borderWidth: 0,
+      borderRadius: 3,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.raw.toFixed(1)} per 100k` } }
+    },
+    scales: {
+      x: {
+        min: 0, max: 40,
+        grid: { color: 'rgba(20,33,30,0.06)' },
+        ticks: { font: { family: "'DM Mono', monospace", size: 11 } },
+        title: { display: true, text: 'Stores per 100,000 residents', font: { family: "'DM Mono', monospace", size: 11 }, color: '#786f63' }
+      },
+      y: {
+        grid: { display: false },
+        ticks: { font: { family: "'Source Serif 4', Georgia, serif", size: 11 } }
+      }
+    }
+  },
+  plugins: [{
+    id: 'chainLabelsAndRefLine',
+    afterDatasetsDraw(chart) {
+      const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+      const refX = x.getPixelForValue(17.3);
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = 'rgba(20, 33, 30, 0.4)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(refX, top);
+      ctx.lineTo(refX, bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#786f63';
+      ctx.font = "italic 10px 'Source Serif 4', serif";
+      ctx.fillText("Japan's largest single chain", refX + 5, top + 12);
+
+      ctx.fillStyle = '#14211e';
+      ctx.font = "500 11px 'DM Mono', monospace";
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const meta = chart.getDatasetMeta(0);
+      chainData.forEach((d, i) => {
+        const bar = meta.data[i];
+        ctx.fillText(d.val.toFixed(1), bar.x + 6, bar.y);
+      });
+      ctx.restore();
+    }
+  }]
+});
+
+// ── 7-ELEVEN CHART ──
+new Chart(document.getElementById('sevenChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Taiwan', 'South Korea', 'Thailand', 'Japan', 'United States'],
+    datasets: [{
+      data: [29.1, 27.1, 20.7, 17.3, 3.8],
+      backgroundColor: [AMBER_SOFT, AMBER_SOFT, FOREST_SOFT, FOREST_SOFT, 'rgba(120, 120, 120, 0.85)'],
+      borderWidth: 0,
+      borderRadius: 3,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` 7-Eleven density: ${ctx.raw.toFixed(1)} per 100k` } }
+    },
+    scales: {
+      x: {
+        min: 0, max: 35,
+        grid: { color: 'rgba(20,33,30,0.06)' },
+        ticks: { font: { family: "'DM Mono', monospace", size: 11 } },
+        title: { display: true, text: 'Stores per 100,000 residents', font: { family: "'DM Mono', monospace", size: 11 }, color: '#786f63' }
+      },
+      y: {
+        grid: { display: false },
+        ticks: { font: { family: "'Source Serif 4', Georgia, serif", size: 13 } }
+      }
+    }
+  },
+  plugins: [{
+    id: 'sevenLabels',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      ctx.save();
+      ctx.fillStyle = '#14211e';
+      ctx.font = "500 12px 'DM Mono', monospace";
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const meta = chart.getDatasetMeta(0);
+      const values = [29.1, 27.1, 20.7, 17.3, 3.8];
+      values.forEach((v, i) => {
+        const bar = meta.data[i];
+        ctx.fillText(v.toFixed(1), bar.x + 6, bar.y);
+      });
+      ctx.restore();
+    }
+  }]
+});
+</script>
+</body>
+</html>
